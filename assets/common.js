@@ -329,7 +329,22 @@
     const months = Array.from(byMonth.keys()).sort();
     // Every month is an issue, partial reports included; they are marked, not hidden.
     const issues = months.slice();
-    return { popular, zero, zeroTotals: totals, byMonth, zeroByMonth, months, issues, popularPartial, zeroPartial, zeroLow };
+    const debuts = suddenDebuts(byMonth, issues, popularPartial);
+    return { popular, zero, zeroTotals: totals, byMonth, zeroByMonth, months, issues, popularPartial, zeroPartial, zeroLow, debuts };
+  }
+  // Sudden debuts: queries whose very first appearance in the top 500 was already in Atlassian's top ten. Searches for
+  // apps usually show up further down first, so these are more likely noise or people looking for something else. Worked out from
+  // the reports alone, no list to keep. Only a query's first month counts, so an old issue never changes when new
+  // reports arrive. The first six reports only build up the history. Returns a Map keyword → { month, rank }.
+  const DEBUT_TOP = 10, DEBUT_HISTORY = 6;
+  function suddenDebuts(byMonth, issues, partial){
+    const seen = new Set(), out = new Map();
+    issues.forEach((m, i)=>{
+      const rows = byMonth.get(m) || [];
+      if(i >= DEBUT_HISTORY && !partial.has(m)) for(const r of rows) if(r.rk <= DEBUT_TOP && !seen.has(r.keyword)) out.set(r.keyword, { month: m, rank: r.rk });
+      for(const r of rows) seen.add(r.keyword);
+    });
+    return out;
   }
   // --- Odd months in the zero-result report. Both rules are pure and look only at the months before the one judged
   // (apart from the first few months of the data, see below), so a month is judged the same way when it is the newest
