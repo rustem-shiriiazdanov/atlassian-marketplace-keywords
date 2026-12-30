@@ -396,10 +396,12 @@
     k.style.gridTemplateColumns = window.matchMedia('(max-width:900px)').matches ? '' : `repeat(${cells.length},minmax(0,1fr))`;
   }
 
+  // The label stays on a query in later issues too; there it names the month of the debut.
+  function debutTag(k, m){ const d = D.debuts.get(k); return d ? `<span class="tag">Sudden debut${d.month === m ? '' : `, ${monthShort(d.month)}`}</span>` : ''; }
   function renderTop(f){
     $('#topTitle').textContent = `Share of all searches, ${monthName(f.m)}`;
     const max = f.top[0]?.percentage || 1;
-    $('#topTen').innerHTML = f.top.length ? f.top.map(r=>`<li><span class="r num">${r.pos}</span><span class="q"><span class="name">${qLink(r.keyword, null, true)}${D.debuts.has(r.keyword) ? '<span class="tag">Sudden debut</span>' : ''}</span><span class="track"><span class="bar" style="display:block;width:${(r.percentage/max*100).toFixed(1)}%"></span></span></span><span class="v num">${fmtPct(r.percentage)}</span></li>`).join('') : '<li class="empty-note">No report for this month.</li>';
+    $('#topTen').innerHTML = f.top.length ? f.top.map(r=>`<li><span class="r num">${r.pos}</span><span class="q"><span class="name">${qLink(r.keyword, null, true)}${debutTag(r.keyword, f.m)}</span><span class="track"><span class="bar" style="display:block;width:${(r.percentage/max*100).toFixed(1)}%"></span></span></span><span class="v num">${fmtPct(r.percentage)}</span></li>`).join('') : '<li class="empty-note">No report for this month.</li>';
     const note = $('#topNote'); note.hidden = !f.top.some(r=> D.debuts.has(r.keyword));
     note.innerHTML = note.hidden ? '' : 'Sudden debut: the query’s first time in the top 500 was already in the top ten. It may not be a search for an app. <a href="./method.html#numbers">Method</a>';
   }
